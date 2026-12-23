@@ -39,7 +39,7 @@ define Package/prplmesh
 	+libubox \
 	+ebtables-nft \
 	+getopt \
-	+wpad-openssl \
+	wpad-openssl \
 	+hostapd-utils \
 	+kmod-sched-core \
 	+kmod-sched-act-vlan \

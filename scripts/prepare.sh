@@ -79,23 +79,25 @@ rm -rf "$BUILD/files"
 mkdir -p "$BUILD/files"
 cp -a "$ROOT/files/." "$BUILD/files/"
 
-awk '
-	/^CONFIG_TARGET_MULTI_PROFILE=/ { next }
-	/^# CONFIG_TARGET_MULTI_PROFILE is not set/ { next }
-	/^CONFIG_TARGET_PER_DEVICE_ROOTFS=/ { next }
-	/^# CONFIG_TARGET_PER_DEVICE_ROOTFS is not set/ { next }
-	/^CONFIG_TARGET_DEVICE_/ { next }
-	/^# CONFIG_MTK_MULTI_PROFILE_SUPPORT is not set$/ { next }
-	/^CONFIG_MTK_MULTI_PROFILE_SUPPORT=/ { next }
-	{ print }
-' "$BUILD/defconfig/mt7981-ax3000.config" > "$BUILD/.config"
-printf '\n' >> "$BUILD/.config"
-cat "$ROOT/seed.config" >> "$BUILD/.config"
-if [ "${USE_CCACHE:-}" = "1" ]; then
-	ccache_dir=${CCACHE_DIR:-$BUILD/.ccache}
-	mkdir -p "$ccache_dir"
-	printf '\nCONFIG_CCACHE=y\nCONFIG_CCACHE_DIR="%s"\n' "$ccache_dir" >> "$BUILD/.config"
-fi
+write_config() {
+	awk '
+		/^CONFIG_TARGET_MULTI_PROFILE=/ { next }
+		/^# CONFIG_TARGET_MULTI_PROFILE is not set/ { next }
+		/^CONFIG_TARGET_PER_DEVICE_ROOTFS=/ { next }
+		/^# CONFIG_TARGET_PER_DEVICE_ROOTFS is not set/ { next }
+		/^CONFIG_TARGET_DEVICE_/ { next }
+		/^# CONFIG_MTK_MULTI_PROFILE_SUPPORT is not set$/ { next }
+		/^CONFIG_MTK_MULTI_PROFILE_SUPPORT=/ { next }
+		{ print }
+	' "$BUILD/defconfig/mt7981-ax3000.config" > "$BUILD/.config"
+	printf '\n' >> "$BUILD/.config"
+	cat "$ROOT/seed.config" >> "$BUILD/.config"
+	if [ "${USE_CCACHE:-}" = "1" ]; then
+		ccache_dir=${CCACHE_DIR:-$BUILD/.ccache}
+		mkdir -p "$ccache_dir"
+		printf '\nCONFIG_CCACHE=y\nCONFIG_CCACHE_DIR="%s"\n' "$ccache_dir" >> "$BUILD/.config"
+	fi
+}
 
 {
 	echo "UPSTREAM_REV=$UPSTREAM_REV"
@@ -114,15 +116,25 @@ fi
 } > "$MANIFEST"
 
 if [ "$(uname -s)" != "Linux" ]; then
+	write_config
 	echo "Wrote $BUILD/.config"
 	echo "KERNEL_DEBUG_INFO_BTF cannot be resolved on macOS. On Linux run scripts/build.sh."
 	exit 0
 fi
 
+# Keep .config absent during feeds update/install so scripts/feeds does not
+# invoke refresh_config() before feed packages are installed and strip them.
+rm -f "$BUILD/.config"
 (
 	cd "$BUILD"
 	./scripts/feeds update -a
 	./scripts/feeds install -a
+)
+
+write_config
+
+(
+	cd "$BUILD"
 	make defconfig
 )
 

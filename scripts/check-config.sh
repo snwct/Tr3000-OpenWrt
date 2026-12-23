@@ -8,10 +8,19 @@ WORK=$(CDPATH= cd -- "$ROOT/.." && pwd)
 BUILD="${BUILD_DIR:-$WORK/build/immortalwrt-mt798x-rebase}"
 cfg="$BUILD/.config"
 
+failed=0
+
 need() {
 	if ! grep -qx "$1" "$cfg"; then
 		echo "config check failed: $1" >&2
-		exit 1
+		key=${1%%=*}
+		actual=$(grep -E "^(# )?${key}[= ]" "$cfg" || true)
+		if [ -n "$actual" ]; then
+			echo "  actual: $actual" >&2
+		else
+			echo "  actual: (missing from .config)" >&2
+		fi
+		failed=1
 	fi
 }
 
@@ -35,5 +44,9 @@ need "CONFIG_PACKAGE_luci-app-qdisc=y"
 need "CONFIG_PACKAGE_kmod-tcp-bbr=y"
 need "CONFIG_PACKAGE_kmod-sched-cake=y"
 need "CONFIG_PACKAGE_kmod-sched-fq-pie=y"
+
+if [ "$failed" -ne 0 ]; then
+	exit 1
+fi
 
 echo "config check ok"
