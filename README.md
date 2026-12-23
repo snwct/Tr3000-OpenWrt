@@ -34,7 +34,7 @@ Tr3000-OpenWrt/
 另外打开：
 
 - `CONFIG_KERNEL_DEBUG_INFO_BTF`、`CONFIG_KERNEL_CGROUP_BPF`、`CONFIG_KERNEL_XDP_SOCKETS`、`kmod-nft-tproxy`
-- iOS（`kmod-usb-net-ipheth`、`usbmuxd`）、Android RNDIS/CDC-NCM、QMI/MBIM/Option 内核驱动
+- iOS（`kmod-usb-net-ipheth`、`usbmuxd`）、Android RNDIS/CDC-NCM、QMI/MBIM/Option 与 Realtek USB 网卡（`kmod-usb-net-rtl8152`）内核驱动
 - `kmod-usb3` 与 `automount`（ext4、ntfs3、exfat、vfat，外接盘挂到 `/mnt/sd*`）
 - `kmod-mtd-rw`、`kmod-tun`
 - `prplmesh`（EasyMesh / Multi-AP，4.3.0 NL80211 + UCI 模式，搭配 `wpad-openssl`、`hostapd-utils`、`ebtables-nft` 与 `getopt`；首次刷机默认 `enable=0`，不阻塞启动也不改动现有无线配置）
