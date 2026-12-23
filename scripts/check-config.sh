@@ -22,6 +22,11 @@ need "CONFIG_PACKAGE_kmod-mtd-rw=y"
 need "CONFIG_PACKAGE_kmod-nft-tproxy=y"
 need "CONFIG_PACKAGE_kmod-mt7915e=y"
 need "CONFIG_PACKAGE_kmod-mt7981-firmware=y"
+need "CONFIG_PACKAGE_wpad-openssl=y"
+need "CONFIG_PACKAGE_hostapd-utils=y"
+need "CONFIG_PACKAGE_ebtables-nft=y"
+need "CONFIG_PACKAGE_getopt=y"
+need "CONFIG_PACKAGE_prplmesh=y"
 if grep -qx "CONFIG_PACKAGE_kmod-mt_wifi=y" "$cfg"; then
 	echo "config check failed: proprietary mt_wifi is still selected" >&2
 	exit 1

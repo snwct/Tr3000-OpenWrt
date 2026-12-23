@@ -53,6 +53,9 @@ cp -a "$ROOT"/patches/mt76/*.patch "$BUILD/package/kernel/mt76/patches/"
 rm -rf "$BUILD/package/luci-app-qdisc"
 cp -a "$ROOT/package/luci-app-qdisc" "$BUILD/package/luci-app-qdisc"
 
+rm -rf "$BUILD/package/prplmesh"
+cp -a "$ROOT/package/prplmesh" "$BUILD/package/prplmesh"
+
 if [ -n "${DL_CACHE:-}" ]; then
 	mkdir -p "$DL_CACHE"
 	rm -rf "$BUILD/dl"
@@ -103,6 +106,8 @@ fi
 	echo "FEED_telephony_REV=$FEED_telephony_REV"
 	echo "FEED_video_REV=$FEED_video_REV"
 	echo "MT76_REV=$MT76_REV"
+	echo "PRPLMESH_VERSION=$PRPLMESH_VERSION"
+	echo "PRPLMESH_REV=$PRPLMESH_REV"
 	if git -C "$ROOT" rev-parse HEAD >/dev/null 2>&1; then
 		echo "RECIPE_REV=$(git -C "$ROOT" rev-parse HEAD)"
 	fi

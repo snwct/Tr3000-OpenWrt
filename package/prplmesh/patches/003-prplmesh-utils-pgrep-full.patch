@@ -1,0 +1,11 @@
+--- a/common/beerocks/scripts/prplmesh_utils.sh.in
++++ b/common/beerocks/scripts/prplmesh_utils.sh.in
+@@ -287,7 +287,7 @@ status_function() {
+     echo "$0: status"
+ 
+     pgrep -l beerocks
+-    pgrep -l ieee1905_transport
++    pgrep -f -l 'ieee1905_transport'
+ 
+     # Use the given argument as birdge mac if it filled with something, otherwise get the bridge mac
+     # of the local platform.

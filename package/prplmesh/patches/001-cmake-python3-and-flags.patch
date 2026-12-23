@@ -1,0 +1,52 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -74,8 +74,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
+ endif()
+ 
+ # Default Compiler flags
+-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -Werror -pthread -Wno-comment -Wno-unused-parameter -Wno-missing-field-initializers -fno-exceptions")
+-set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -s -O2 -Wformat -Wformat-security -Wl,-S -fPIC -fPIE -fno-exceptions")
++set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -pthread -Wno-comment -Wno-unused-parameter -Wno-missing-field-initializers -fno-exceptions")
++set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O2 -Wformat -Wformat-security -fPIC -fno-exceptions")
+ 
+ # Compiler specific flags
+ if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 9.1)
+--- a/common/beerocks/bcl/CMakeLists.txt
++++ b/common/beerocks/bcl/CMakeLists.txt
+@@ -3,7 +3,7 @@ project(bcl VERSION ${prplmesh_VERSION})
+ # Set the base path for the current module
+ set(MODULE_PATH ${CMAKE_CURRENT_LIST_DIR})
+ 
+-find_package(PythonInterp REQUIRED)
++find_package(Python3 REQUIRED COMPONENTS Interpreter)
+ find_package(nl-3 REQUIRED)
+ find_package(nl-route-3 REQUIRED)
+ 
+--- a/controller/src/beerocks/master/CMakeLists.txt
++++ b/controller/src/beerocks/master/CMakeLists.txt
+@@ -72,16 +72,16 @@ target_link_libraries(${PROJECT_NAME} ${LINKED_LIBS})
+ 
+ target_include_directories(${PROJECT_NAME} PRIVATE
+     ${MODULE_PATH}/../bml
+-    if (ENABLE_NBAPI)
+-        ${ACTION_PATH}
+-    endif()
+-    if (USE_PRPLMESH_WHM)
+-        ${WHM_PATH}
+-    endif()
+-    if (ENABLE_VBSS)
+-        ${VBSS_PATH}
+-    endif()
+ )
++if (ENABLE_NBAPI)
++    target_include_directories(${PROJECT_NAME} PRIVATE ${ACTION_PATH})
++endif()
++if (USE_PRPLMESH_WHM)
++    target_include_directories(${PROJECT_NAME} PRIVATE ${WHM_PATH})
++endif()
++if (ENABLE_VBSS)
++    target_include_directories(${PROJECT_NAME} PRIVATE ${VBSS_PATH})
++endif()
+ 
+ # Install
+ install(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_BINDIR})

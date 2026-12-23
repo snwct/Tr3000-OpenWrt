@@ -1,0 +1,77 @@
+#!/bin/sh
+
+# Keep existing prplmesh configuration across upgrades.
+uci -q get prplmesh.config >/dev/null 2>&1 && exit 0
+
+touch /etc/config/prplmesh
+
+uci batch <<'EOF'
+set prplmesh.config='prplmesh'
+set prplmesh.config.management_mode='Multi-AP-Agent'
+set prplmesh.config.operating_mode='WDS-Repeater'
+set prplmesh.config.enable='0'
+set prplmesh.config.onboarding='0'
+set prplmesh.config.master='0'
+set prplmesh.config.gateway='0'
+set prplmesh.config.rdkb_extensions='0'
+set prplmesh.config.band_steering='0'
+set prplmesh.config.client_roaming='0'
+set prplmesh.config.dfs_reentry='0'
+set prplmesh.config.passive_mode='1'
+set prplmesh.config.wired_backhaul='1'
+set prplmesh.config.operational='0'
+set prplmesh.config.ssid='prplMesh'
+set prplmesh.config.mode_enabled='WPA2-Personal'
+set prplmesh.config.wep_key='123456789a'
+set prplmesh.config.key_passphrase='prplMeshPass'
+set prplmesh.config.mem_only_psk='0'
+set prplmesh.config.backhaul_band='auto'
+set prplmesh.config.certification_mode='0'
+set prplmesh.config.stop_on_failure_attempts='1'
+
+set prplmesh.radio0='wifi-device'
+set prplmesh.radio0.hostap_iface='phy0-ap0'
+set prplmesh.radio0.sta_iface='phy0-sta0'
+set prplmesh.radio0.dcs_enable='0'
+set prplmesh.radio0.dcs_channel_pool='1,6,11'
+set prplmesh.radio0.dcs_interval_sec='15'
+set prplmesh.radio0.dcs_dwell_msec='40'
+set prplmesh.radio0.dcs_refresh_sec='86400'
+
+set prplmesh.radio1='wifi-device'
+set prplmesh.radio1.hostap_iface='phy1-ap0'
+set prplmesh.radio1.sta_iface='phy1-sta0'
+set prplmesh.radio1.dcs_enable='0'
+set prplmesh.radio1.dcs_channel_pool='36-48,149-165'
+set prplmesh.radio1.dcs_interval_sec='15'
+set prplmesh.radio1.dcs_dwell_msec='40'
+set prplmesh.radio1.dcs_refresh_sec='86400'
+
+commit prplmesh
+EOF
+
+. /usr/share/libubox/jshn.sh
+
+BH_IFACE=""
+if [ -f /etc/board.json ]; then
+	json_init
+	json_load_file /etc/board.json
+	if json_select "network" 2>/dev/null && json_select "lan" 2>/dev/null; then
+		if json_is_a ports array; then
+			json_select ports
+			json_get_var BH_IFACE 1
+		elif json_is_a ifname string; then
+			json_get_var BH_IFACE ifname
+		fi
+	fi
+fi
+
+if [ -n "$BH_IFACE" ]; then
+	logger -t prplmesh -p daemon.info "Using $BH_IFACE as backhaul_wire_iface"
+	uci set prplmesh.config.backhaul_wire_iface="$BH_IFACE"
+	uci commit prplmesh
+else
+	logger -t prplmesh -p daemon.warn "No default wired backhaul interface detected; set prplmesh.config.backhaul_wire_iface manually."
+fi
+
+exit 0

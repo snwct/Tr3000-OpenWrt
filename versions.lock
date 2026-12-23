@@ -21,3 +21,7 @@ FEED_video_REV=094bf58da6682f895255a35a84349a79dab4bf95
 MT76_REPO=https://github.com/openwrt/openwrt.git
 MT76_BRANCH=openwrt-25.12
 MT76_REV=8303e9b2a004a6c3754aaa1edb32cfc7c0cfe55b
+
+PRPLMESH_REPO=https://gitlab.com/prpl-foundation/prplmesh/prplMesh.git
+PRPLMESH_VERSION=4.3.0
+PRPLMESH_REV=d2a03622246a441000609735852ce0e486b68338

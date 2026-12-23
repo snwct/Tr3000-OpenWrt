@@ -37,6 +37,7 @@ Tr3000-OpenWrt/
 - iOS（`kmod-usb-net-ipheth`、`usbmuxd`）、Android RNDIS/CDC-NCM、QMI/MBIM/Option 内核驱动
 - `kmod-usb3` 与 `automount`（ext4、ntfs3、exfat、vfat，外接盘挂到 `/mnt/sd*`）
 - `kmod-mtd-rw`、`kmod-tun`
+- `prplmesh`（EasyMesh / Multi-AP，4.3.0 NL80211 + UCI 模式，搭配 `wpad-openssl`、`hostapd-utils`、`ebtables-nft` 与 `getopt`；首次刷机默认 `enable=0`，不阻塞启动也不改动现有无线配置）
 - LuCI 页面「队列算法」：拥塞控制可选 CUBIC / BBR，队列规则可选 FQ / CAKE / FQ-PIE。默认是 BBR + FQ
 - LuCI 与中文语言包。默认主题是 [luci-theme-aurora](https://github.com/eamonxg/luci-theme-aurora)，版本记在 `versions.lock`。`bootstrap-mod` 仍留在镜像里，可在 LuCI 里切换
 
@@ -48,9 +49,9 @@ Tr3000-OpenWrt/
 
 `versions.lock` 固定基座、mt76、主题和 feeds。日常编译按这个文件检出。要追新依赖时单独运行 `scripts/update-deps.sh`，再提交锁文件。
 
-GitHub Actions 每天 02:00（UTC+8）按锁定版本编译，也可以手动触发。产物在 Artifacts 里，包含 sysupgrade、构建版本记录和同批次 kmod，保留 14 天。推送和 pull request 只做脚本语法和补丁检查，不完整编译。
+GitHub Actions 通过 `Build TR3000` 工作流手动触发按锁定版本编译。产物在 Artifacts 里，包含 sysupgrade、构建版本记录和同批次 kmod，保留 14 天。推送和 pull request 只做脚本语法和补丁检查，不完整编译。
 
-本机 Linux 执行 `./scripts/build.sh`。基座克隆到上一级的 `build/`。`KERNEL_DEBUG_INFO_BTF` 在 macOS 上会被 Kconfig 关掉，所以不要在 macOS 上执行 `make defconfig` 或 `make`。
+本机 Linux 执行 `./scripts/build.sh`（宿主机需安装 `python3-yaml`）。基座克隆到上一级的 `build/`。`KERNEL_DEBUG_INFO_BTF` 在 macOS 上会被 Kconfig 关掉，所以不要在 macOS 上执行 `make defconfig` 或 `make`。
 
 ## 刷入之后
 
@@ -63,3 +64,13 @@ insmod mtd-rw i_want_a_brick=1
 QMI/MBIM 拨号工具不在镜像里。需要时用 apk 安装 `uqmi` 或 `umbim`，并在接口上选择对应协议。内核模块请用同一次编译归档的 kmod。
 
 有线 HNAT（`kmod-mediatek_hnat`）仍随基座打开。TR3000 的 GMAC 走 phy-handle，千兆有线需要在实机上确认加速是否生效。
+
+启用 `prplMesh` 前先检查 `/etc/config/prplmesh` 中的无线接口名（默认按 OpenWrt `mt76` 设为 `phy0-ap0`/`phy1-ap0` 与 `phy0-sta0`/`phy1-sta0`）和 SSID/密码，再切换角色并启动：
+
+```sh
+# 主路由（Controller + Agent）
+/etc/init.d/prplmesh gateway_mode
+
+# 节点（Agent，默认有线回程，无线回程传 wireless）
+/etc/init.d/prplmesh repeater_mode
+```
