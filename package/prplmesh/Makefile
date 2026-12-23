@@ -8,7 +8,6 @@ PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/prplmesh/prplMesh.git
 PKG_SOURCE_VERSION:=d2a03622246a441000609735852ce0e486b68338
 PKG_MIRROR_HASH:=skip
-PKG_BUILD_DIR:=$(BUILD_DIR)/prplMesh-$(PKG_VERSION)
 
 PKG_MAINTAINER:=prpl Foundation
 PKG_LICENSE:=BSD-2-Clause-Patent

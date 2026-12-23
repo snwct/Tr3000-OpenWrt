@@ -16,7 +16,10 @@ BUILD="${BUILD_DIR:-$WORK/build/immortalwrt-mt798x-rebase}"
 if [ "${USE_CCACHE:-}" = "1" ]; then
 	ccache -s || true
 fi
-make -C "$BUILD" -j"$(nproc)"
+if ! make -C "$BUILD" BUILD_LOG=1 -j"$(nproc)"; then
+	echo "Parallel build failed; re-running with -j1 V=sc for diagnostics..." >&2
+	make -C "$BUILD" BUILD_LOG=1 -j1 V=sc
+fi
 if [ "${USE_CCACHE:-}" = "1" ]; then
 	ccache -s || true
 fi
